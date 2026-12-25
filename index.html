@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>STREET MUELLE TURBO ★ Cena Fin de Año Edition</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=116" />
+</head>
+<body>
+  <div id="portrait-warning">
+    <div style="font-size:52px;">📱🔄</div>
+    <h2 style="margin:0;color:#facc15;font-family:'Arial Black',sans-serif;">GIRA EL MÓVIL EN HORIZONTAL</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:14px;max-width:300px;">
+      STREET MUELLE TURBO está diseñado para jugar a pantalla completa en horizontal como una recreativa clásica.
+    </p>
+    <button id="btn-force-landscape" class="start-fight-btn" style="font-size:13px;">
+      PANTALLA COMPLETA
+    </button>
+  </div>
+
+  <div id="app">
+    <button type="button" id="ota-update-banner" class="ota-banner" style="display:none;"></button>
+    <!-- 1. TITLE SCREEN -->
+    <section id="screen-title" class="screen active">
+      <div class="title-top-bar">
+        <button class="pill-btn active" id="toggle-music">🎵 Música: ON</button>
+        <button class="pill-btn active" id="toggle-sfx">🔊 SFX: ON</button>
+        <button class="pill-btn active" id="toggle-voice">🗣️ Voces: ON</button>
+      </div>
+
+      <div class="arcade-logo">
+        <span class="sub-top">LOGISTICS ARCADE EDITION</span>
+        <h1>STREET MUELLE</h1>
+        <div class="edition">TURBO ★ CENA FIN DE AÑO EDITION</div>
+      </div>
+
+      <div class="roster-strip" id="title-roster-strip"></div>
+
+      <div class="menu-buttons">
+        <button class="btn-arcade primary" id="btn-mode-arcade">
+          <span class="btn-title">🏆 MODO ARCADE</span>
+          <span class="btn-desc">Torneo de 10 combates hasta ser el Jefe Supremo</span>
+        </button>
+        <button class="btn-arcade" id="btn-mode-free">
+          <span class="btn-title">⚔️ COMBATE LIBRE</span>
+          <span class="btn-desc">Elige luchador, rival y los 21 escenarios</span>
+        </button>
+        <button class="btn-arcade" id="btn-mode-2p">
+          <span class="btn-title">👥 2 JUGADORES</span>
+          <span class="btn-desc">Duelo local en el mismo dispositivo (táctil/teclado)</span>
+        </button>
+        <button class="btn-arcade net-accent" id="btn-mode-net">
+          <span class="btn-title">📡 2 MÓVILES (ONLINE / RED)</span>
+          <span class="btn-desc">Cada jugador en su propio móvil por enlace o Wi-Fi</span>
+        </button>
+      </div>
+
+      <div class="title-footer-actions">
+        <button class="pill-btn" id="btn-mode-dojo" style="border-color:#38bdf8;color:#7dd3fc;">
+          🥋 Prácticas
+        </button>
+        <button class="pill-btn" id="btn-open-ranking" style="border-color:#facc15;color:#fde047;">🏆 Ranking</button>
+        <button class="pill-btn" id="btn-open-guide">🎮 Controles y Ataques</button>
+        <button class="pill-btn" id="btn-install-pwa" style="display:none;border-color:#22c55e;color:#86efac;">
+          📲 Descargar App (.APK)
+        </button>
+        <button class="pill-btn" id="btn-exit-game" style="border-color:#ef4444;color:#fca5a5;">
+          🚪 Cerrar juego
+        </button>
+      </div>
+
+      <div class="title-bottom-meta">
+        <button type="button" class="title-legal-link" id="btn-open-legal">
+          Desistimiento de derechos
+        </button>
+        <button type="button" class="title-version-badge" id="btn-version-badge" title="Toca para comprobar actualizaciones">
+          v116
+        </button>
+      </div>
+    </section>
+
+    <!-- 1B. ARCADE TOURNAMENT INTRO SHORT FILM -->
+    <section id="screen-arcade-intro" class="screen" aria-label="Introducción Torneo Arcade">
+      <video
+        id="arcade-intro-video"
+        class="arcade-intro-video"
+        src="assets/video/reto_torneo.mp4?v=113"
+        preload="metadata"
+        playsinline
+        webkit-playsinline
+      ></video>
+      <div class="arcade-intro-overlay">
+        <div class="arcade-intro-badge">🏆 TORNEO STREET MUELLE</div>
+        <button type="button" class="arcade-intro-skip-btn" id="btn-arcade-intro-skip">
+          ✕ CANCELAR
+        </button>
+      </div>
+      <div class="arcade-intro-progress" aria-hidden="true">
+        <div class="arcade-intro-progress-fill" id="arcade-intro-progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- 2. CHARACTER & STAGE SELECT -->
+    <section id="screen-select" class="screen">
+      <div class="select-header">
+        <button class="pill-btn" id="btn-select-back">← MENÚ</button>
+        <h2 id="select-title">ELIGE TU LUCHADOR</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="select-difficulty" class="pill-btn" style="background:#0f172a;">
+            <option value="easy">Dificultad: Fácil</option>
+            <option value="normal" selected>Dificultad: Normal</option>
+            <option value="hard">Dificultad: Difícil</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="select-body">
+        <!-- P1 Preview -->
+        <div class="fighter-preview p1" id="preview-p1"></div>
+
+        <!-- 7x3 Framed Photo Cards Grid -->
+        <div class="roster-panel">
+          <div class="roster-grid" id="roster-grid"></div>
+        </div>
+
+        <!-- P2 / CPU Preview -->
+        <div class="fighter-preview p2" id="preview-p2"></div>
+      </div>
+
+      <div class="net-room-bar" id="net-room-bar" style="display:none;">
+        <span class="net-badge" id="net-room-badge">SALA #----</span>
+        <span class="net-status-text" id="net-room-status">Esperando al Jugador 2...</span>
+        <button class="pill-btn net-mini-btn" id="btn-net-leave-room">✕ Salir Sala</button>
+      </div>
+
+      <div class="select-footer">
+        <div class="stage-picker" id="stage-pills">
+          <label for="select-stage" class="stage-picker-label">📍 ESCENARIO:</label>
+          <select id="select-stage" class="stage-select" aria-label="Elegir escenario"></select>
+          <button type="button" class="pill-btn stage-rand-btn" id="btn-random-stage" title="Elegir escenario al azar">🎲</button>
+        </div>
+        <div class="stage-arcade-hint" id="stage-arcade-hint" style="display:none;">
+          🏆 Cada rival combate en su propio escenario asignado
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;margin-left:auto;">
+          <button class="pill-btn" id="btn-swap-pick" style="display:none;">🔄 Cambiando: P1</button>
+          <button class="start-fight-btn" id="btn-start-fight">¡A LUCHAR! 🥊</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. ARCADE COMPANY ROUTE MAP -->
+    <section id="screen-arcade-map" class="screen">
+      <div class="arcade-map-board" id="arcade-map-board">
+        <div class="arcade-map-hud">
+          <div class="map-hud-p1" id="arcade-map-p1"></div>
+          <div class="map-hud-center">
+            <div class="map-title">★ STAGE SELECT ★</div>
+            <div class="map-dest" id="arcade-map-dest">SORTEANDO RIVAL...</div>
+            <span class="map-progress" id="arcade-map-progress" style="display:none;">COMBATE 1 / 10</span>
+          </div>
+          <div class="map-hud-right">
+            <div class="map-score-line" id="arcade-map-score">PUNTOS: 0</div>
+            <div class="map-goal-line" id="arcade-map-goal">OBJETIVO: DERROTAR AL JEFE RON</div>
+            <button class="start-fight-btn map-go-btn" id="btn-arcade-map-go">¡EN MARCHA! →</button>
+          </div>
+        </div>
+        <svg class="arcade-map-svg" id="arcade-map-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none"></svg>
+        <div class="arcade-map-nodes" id="arcade-map-nodes"></div>
+        <div class="arcade-map-truck" id="arcade-map-truck" aria-hidden="true">
+          <svg viewBox="0 0 64 48" width="100%" height="100%">
+            <polygon points="8,18 34,6 52,16 26,28" fill="#fb923c" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="8,18 26,28 26,42 8,32" fill="#ea580c" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="26,28 52,16 52,30 26,42" fill="#c2410c" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="40,22 54,15 62,20 48,27" fill="#fde047" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="48,27 62,20 62,31 48,38" fill="#eab308" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="20" cy="37" r="4.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.8"/>
+            <circle cx="38" cy="36" r="4.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.8"/>
+            <circle cx="53" cy="34" r="4.2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.8"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VS SPLASH SCREEN -->
+    <section id="screen-vs" class="screen">
+      <div style="font-size:13px;font-weight:900;letter-spacing:3px;color:#38bdf8;" id="vs-stage-label">
+        ESCENARIO: EL ALMACÉN
+      </div>
+      <div class="vs-row">
+        <div class="vs-card" id="vs-p1"></div>
+        <div class="vs-bolt">VS</div>
+        <div class="vs-card" id="vs-p2"></div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;">Toca para saltar...</div>
+    </section>
+
+    <!-- 3B. ARCADE CHAMPION ENDING (LIVE ANIMATED CUTSCENE) -->
+    <section id="screen-ending" class="screen">
+      <div class="ending-bg" id="ending-bg"></div>
+      <div class="ending-wrap">
+        <!-- Secret Gallery Selector Bar (only visible in ?finales=1 or 5-tap logo mode) -->
+        <div class="ending-gallery-bar" id="ending-gallery-bar" style="display:none;">
+          <div class="ending-gallery-controls">
+            <span class="ending-gallery-badge">🔒 VISOR DE FINALES ANIMADOS</span>
+            <button class="pill-btn ending-nav-btn" id="btn-ending-prev-char">◀ Ant.</button>
+            <select class="dojo-select" id="ending-char-select" aria-label="Seleccionar personaje"></select>
+            <button class="pill-btn ending-nav-btn" id="btn-ending-next-char">Sig. ▶</button>
+            <button class="pill-btn ending-nav-btn" id="btn-ending-replay">🔄 Repetir</button>
+            <button class="pill-btn ending-nav-btn" id="btn-ending-toggle-poster" style="border-color:#facc15;color:#fde047;">🥂 Final Apoteósico</button>
+            <button class="pill-btn ending-nav-btn" id="btn-ending-top-menu">🏠 Menú</button>
+          </div>
+          <div class="ending-gallery-heads" id="ending-gallery-heads"></div>
+        </div>
+
+        <!-- Live Animated Cutscene Stage + Subtitle Bar -->
+        <div class="ending-stage-card" id="ending-story-card">
+          <div class="ending-canvas-wrap">
+            <canvas id="ending-canvas" width="960" height="540"></canvas>
+          </div>
+          <div class="ending-subtitle-bar">
+            <div class="ending-subtitle-texts">
+              <div class="ending-headline" id="ending-headline">EL FINAL DEL CAMPEÓN</div>
+              <div class="ending-text" id="ending-text"></div>
+            </div>
+            <div class="ending-subtitle-actions">
+              <button class="start-fight-btn" id="btn-ending-save-score" style="display:none;">💾 Guardar Récord</button>
+              <button class="pill-btn" id="btn-ending-replay-main">🔄 Repetir Escena</button>
+              <button class="start-fight-btn" id="btn-ending-next">🥂 FINAL APOTEÓSICO →</button>
+              <button class="pill-btn" id="btn-ending-menu">🏠 Menú</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FIGHT ARENA -->
+    <section id="screen-fight" class="screen">
+      <div id="fight-stage-wrap">
+        <canvas id="game-canvas" width="960" height="540"></canvas>
+
+        <div class="fight-top-controls">
+          <button class="mini-icon-btn" id="btn-pause">⏸ Pausa</button>
+          <button class="mini-icon-btn" id="btn-fight-music">🎵</button>
+          <button class="mini-icon-btn" id="btn-fight-voice">🗣️</button>
+          <button class="mini-icon-btn" id="btn-dojo-minimized" style="display:none;border-color:#38bdf8;color:#7dd3fc;">🥋 Dojo ▾</button>
+        </div>
+
+        <!-- DOJO TEST BAR (visible only in 'dojo' mode — 1 slim line by default!) -->
+        <div class="dojo-panel collapsed" id="dojo-panel">
+          <div class="dojo-row dojo-tools-row">
+            <button class="dojo-btn" id="btn-dojo-hide" title="Ocultar barra del Dojo para ver pantalla limpia">🥋 ▴</button>
+            <select class="dojo-select" id="dojo-p1-select" aria-label="Tu luchador (J1)" title="Cambiar tu luchador"></select>
+            <select class="dojo-select" id="dojo-p2-select" aria-label="Rival (J2)" title="Cambiar rival"></select>
+            <select class="dojo-select" id="dojo-dummy-mode" aria-label="Modo del rival" title="Comportamiento del muñeco">
+              <option value="idle">🛑 Quieto</option>
+              <option value="spar">⚔️ Sparring IA</option>
+              <option value="guard_all">🛡️ Bloq. Todo</option>
+              <option value="guard_after_first">🛡️ Bloq. 2.º</option>
+              <option value="guard_low">⬇️ Bloq. Bajo</option>
+              <option value="reversal">⚡ Reversal</option>
+            </select>
+            <select class="dojo-select" id="dojo-stage-select" aria-label="Escenario de prueba"></select>
+            <button class="dojo-btn" id="btn-dojo-hitboxes" title="Hitboxes + Frame Data [1]">📦 Boxes</button>
+            <button class="dojo-btn" id="btn-dojo-slow" title="Cámara lenta 0.3x [2]">🐢 0.3x</button>
+            <button class="dojo-btn" id="btn-dojo-record" title="Grabar acciones del rival [3]">● Rec</button>
+            <button class="dojo-btn" id="btn-dojo-play" title="Reproducir grabación [4]">▶ Play</button>
+            <button class="dojo-btn" data-dojo-action="reset_left" title="Esquina izquierda">⬅️</button>
+            <button class="dojo-btn" id="btn-dojo-reset" title="Reset al centro [0]">↺</button>
+            <button class="dojo-btn" data-dojo-action="reset_right" title="Esquina derecha">➡️</button>
+            <button class="dojo-btn" id="btn-dojo-collapse" title="Mostrar/ocultar botones de movimientos">🎮 Movs ▾</button>
+            <button class="dojo-btn" id="btn-dojo-touch" title="Alternar controles táctiles">📱</button>
+            <button class="dojo-btn" id="btn-dojo-exit" title="Volver al menú">🏠</button>
+          </div>
+          <div class="dojo-row dojo-moves-row" id="dojo-moves-row">
+            <button class="dojo-btn" data-dojo-action="idle">Idle</button>
+            <button class="dojo-btn" data-dojo-action="walk_fwd">Andar →</button>
+            <button class="dojo-btn" data-dojo-action="walk_back">Andar ←</button>
+            <button class="dojo-btn" data-dojo-action="dash">💨 Dash</button>
+            <button class="dojo-btn" data-dojo-action="crouch">Agachar</button>
+            <button class="dojo-btn" data-dojo-action="block">Guardia</button>
+            <button class="dojo-btn" data-dojo-action="jump">Salto</button>
+            <button class="dojo-btn" data-dojo-action="punch">Puño</button>
+            <button class="dojo-btn" data-dojo-action="fwd_punch">Overhead</button>
+            <button class="dojo-btn" data-dojo-action="crouch_punch">P.Bajo</button>
+            <button class="dojo-btn" data-dojo-action="kick">Patada</button>
+            <button class="dojo-btn" data-dojo-action="crouch_kick">Barrido</button>
+            <button class="dojo-btn" data-dojo-action="jump_kick">P.Aérea</button>
+            <button class="dojo-btn" data-dojo-action="throw">🤝 Agarre</button>
+            <button class="dojo-btn dojo-special" data-dojo-action="special">✨ Magia 1</button>
+            <button class="dojo-btn" data-dojo-action="command_tech" style="border-color:#a855f7;color:#e9d5ff;">💪 Técnica 2</button>
+            <button class="dojo-btn" data-dojo-action="ex" style="border-color:#facc15;color:#fde047;">⚡ EX</button>
+            <button class="dojo-btn" data-dojo-action="anti" style="border-color:#38bdf8;color:#7dd3fc;">⬆️ Anti</button>
+            <button class="dojo-btn" data-dojo-action="spin_kick" style="border-color:#22d3ee;color:#67e8f9;">🌀 Remolino</button>
+            <button class="dojo-btn dojo-special" data-dojo-action="super">🔥 Súper</button>
+            <button class="dojo-btn" data-dojo-action="victory" style="border-color:#facc15;color:#fde047;">🏆 Victoria</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="net-role-pill" id="net-role-pill" style="display:none;"></div>
+
+      <!-- 1P Mobile Touch Controls (Sega Mega Drive Slanted 6-Button 2-2-2 Layout) -->
+      <div class="touch-layer" id="touch-layer-1p">
+        <div class="dpad-zone" id="p1-dpad">
+          <div class="dpad-knob" id="p1-knob"></div>
+        </div>
+        <div class="action-pad">
+          <button class="arc-btn btn-hpunch" id="btn-p1-hpunch"><span class="ico">💥</span>S.PUÑO</button>
+          <button class="arc-btn btn-punch" id="btn-p1-punch"><span class="ico">👊</span>PUÑO</button>
+          <button class="arc-btn btn-divekick" id="btn-p1-divekick"><span class="ico">🦅</span>P.AÉREA</button>
+          <button class="arc-btn btn-kick" id="btn-p1-kick"><span class="ico">🦶</span>PATADA</button>
+          <button class="arc-btn btn-special" id="btn-p1-special"><span class="ico">🔥</span>MAGIA</button>
+          <button class="arc-btn btn-throw" id="btn-p1-throw"><span class="ico">🤝</span>AGARRE</button>
+        </div>
+      </div>
+
+      <!-- 2P Split Mobile Touch Controls -->
+      <div class="touch-layer mode-2p" id="touch-layer-2p">
+        <div class="dpad-zone" id="p1-2p-dpad">
+          <div class="dpad-knob" id="p1-2p-knob"></div>
+        </div>
+        <div class="p1-mini-actions">
+          <button class="mini-act-btn" style="background:#1d4ed8;" id="btn-2p-p1-hpunch">💥</button>
+          <button class="mini-act-btn" style="background:#2563eb;" id="btn-2p-p1-punch">👊</button>
+          <button class="mini-act-btn" style="background:#0284c7;" id="btn-2p-p1-divekick">🦅</button>
+          <button class="mini-act-btn" style="background:#dc2626;" id="btn-2p-p1-kick">🦶</button>
+          <button class="mini-act-btn" style="background:#ea580c;" id="btn-2p-p1-special">🔥</button>
+          <button class="mini-act-btn" style="background:#9333ea;" id="btn-2p-p1-throw">🤝</button>
+        </div>
+
+        <div class="p2-dpad" id="p2-2p-dpad">
+          <div class="dpad-knob" id="p2-2p-knob"></div>
+        </div>
+        <div class="p2-mini-actions">
+          <button class="mini-act-btn" style="background:#1d4ed8;" id="btn-2p-p2-hpunch">💥</button>
+          <button class="mini-act-btn" style="background:#2563eb;" id="btn-2p-p2-punch">👊</button>
+          <button class="mini-act-btn" style="background:#0284c7;" id="btn-2p-p2-divekick">🦅</button>
+          <button class="mini-act-btn" style="background:#dc2626;" id="btn-2p-p2-kick">🦶</button>
+          <button class="mini-act-btn" style="background:#ea580c;" id="btn-2p-p2-special">🔥</button>
+          <button class="mini-act-btn" style="background:#9333ea;" id="btn-2p-p2-throw">🤝</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MODAL -->
+    <div class="modal-backdrop" id="modal-pause">
+      <div class="modal-card">
+        <h2>⏸ PAUSA Y LISTA DE COMANDOS</h2>
+        <div id="pause-special-hint" class="pause-movelist-box"></div>
+        <div class="pause-keybind-box" id="pause-keybind-box">
+          <span class="keybind-title">⌨️ Teclas J1:</span>
+          <button type="button" class="keybind-btn" data-rebind-action="punch">👊 <span data-key-label="punch">F</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="heavyPunch">💥 <span data-key-label="heavyPunch">Q</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="kick">🦶 <span data-key-label="kick">G</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="heavyKick">🦵 <span data-key-label="heavyKick">E</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="diveKick">🦅 <span data-key-label="diveKick">B</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="special">🔥 <span data-key-label="special">H</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="anti">⬆️ <span data-key-label="anti">L</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="block">🛡️ <span data-key-label="block">R</span></button>
+          <button type="button" class="keybind-btn" data-rebind-action="throwBtn">🤝 <span data-key-label="throwBtn">T</span></button>
+          <button type="button" class="keybind-btn" id="btn-reset-keys" title="Restaurar teclas por defecto">↺</button>
+        </div>
+        <div class="audio-mixer-box">
+          <label class="mixer-row">
+            <span>🎵 Música</span>
+            <input type="range" id="vol-music" min="0" max="100" value="100" />
+            <span class="mixer-val" id="vol-music-val">100%</span>
+          </label>
+          <label class="mixer-row">
+            <span>💥 Efectos</span>
+            <input type="range" id="vol-sfx" min="0" max="100" value="100" />
+            <span class="mixer-val" id="vol-sfx-val">100%</span>
+          </label>
+          <label class="mixer-row">
+            <span>🗣️ Voces</span>
+            <input type="range" id="vol-voice" min="0" max="100" value="100" />
+            <span class="mixer-val" id="vol-voice-val">100%</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;">
+          <button class="pill-btn" id="btn-toggle-touch">📱 Controles Táctiles: Auto</button>
+          <button class="pill-btn" id="btn-pause-music">🎵 Música</button>
+          <button class="pill-btn" id="btn-pause-voice">🗣️ Voces</button>
+          <button class="pill-btn" id="btn-pause-a11y">🔔 Avisos Audio: OFF</button>
+        </div>
+        <div class="modal-actions">
+          <button class="start-fight-btn" id="btn-resume">▶ CONTINUAR</button>
+          <button class="pill-btn" id="btn-restart-match">🔄 Reiniciar Combate</button>
+          <button class="pill-btn" id="btn-quit-menu">🏠 Salir al Menú</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDE MODAL -->
+    <div class="modal-backdrop" id="modal-guide">
+      <div class="modal-card" style="text-align:left;">
+        <h2 style="text-align:center;">🎮 CONTROLES Y MOVIMIENTOS</h2>
+        <div style="font-size:12.5px;line-height:1.5;color:#cbd5e1;">
+          <p><strong style="color:#facc15;">🕹️ Combos Arcade, Cancelaciones y Movilidad:</strong><br />
+            • <strong>Magia 1:</strong> <kbd>🔥 MAGIA</kbd> o <code>↓ ↘ → + 👊</code> · <strong>Técnica 2 (Agarre Comando / Slide Bajo):</strong> <code>↓ ↙ ← + 👊</code> · <strong>Antiaéreo:</strong> <code>→ ↓ ↘ + 👊</code> (tecla <code>L</code>) · <strong>Remolino:</strong> <code>← ↓ ← + 🦶</code> · <strong>Especial Aéreo:</strong> <kbd>🔥 MAGIA</kbd> o <code>↓ ↘ → + 👊</code> (aire)<br />
+            • <strong>Dash / Esquiva atrás:</strong> Doble toque <code>→→</code> o <code>←←</code> (el Backdash esquiva agarres desde frame 1).<br />
+            • <strong>Rompeguardias, Aéreo y Agarre:</strong> <kbd>💥 S.PUÑO</kbd> / <code>→ + 👊</code> (Overhead rompeguardias) · <kbd>🦅 P.AÉREA</kbd> (Salto + Patada en picado desde arriba) · <code>→ + 🦶</code> (Superpatada) · <code>↓ + 🦶</code> (Barrido bajo) · <kbd>🤝 AGARRE</kbd> o <code>👊+🦶</code> (Agarre frontal, <code>← + 🤝</code> Agarre atrás / Escape en 9f).<br />
+            • <strong>Cancelaciones:</strong> Encadena Puño → Patada → Magia → Súper al conectar.
+          </p>
+          <p><strong style="color:#fb923c;">🔥 Magia (0%), ⚡ EX Overdrive (50%), Guard Reversal (25%) y 🔥 Súper / Critical Art (100%):</strong> Pulsa <kbd>🔥 MAGIA</kbd> para lanzar la <strong>Magia</strong> normal (0–49% barra), <strong>EX Overdrive</strong> (50–99%) o <strong>🔥 Súper</strong> (100%, incluye <em>Modo Install</em> y <em>Agarre Siberiano</em>; con ≤25% vida: <em>Critical Art</em>). En bloqueo, pulsa <code>→ + 🛡️</code> o <code>🛡️ + 👊</code> (25% barra) para un <strong>Guard Reversal</strong> que rompe la presión en esquina.</p>
+          <p><strong style="color:#38bdf8;">🛡️ Guardia Alto/Bajo y Perfect Parry:</strong> Cubre de pie los saltos/overheads y agachado (<code>↓</code>) los barridos. Pulsa <kbd>🛡️ PARRY</kbd> o atrás justo al impacto para un <strong>Parry Perfecto</strong> (0 daño + contraataque). Mantén atrás al caer para rodar hacia atrás. Pulsa <kbd>ESC</kbd> para pausar.</p>
+          <p><strong style="color:#a7f3d0;">⌨️ Teclado PC (1P / 2P):</strong><br />
+            • <strong>Jugador 1:</strong> Mover <code>WASD</code> (o flechas) · Puño <code>F/J</code> · S.Puño <code>Q/Y</code> · Patada <code>G/K</code> · S.Patada <code>E</code> · P.Aérea <code>B</code> · Magia/Súper <code>H/Espacio</code> · Anti <code>L/I</code> · Guardia/Parry <code>R/U</code> · Agarre <code>T/V</code> o <code>F+G</code><br />
+            • <strong>Jugador 2:</strong> Mover <code>Flechas</code> · Puño <code>M/Num1</code> · S.Puño <code>P/Num6</code> · Patada <code>,/Num2</code> · S.Patada <code>;/Num7</code> · P.Aérea <code>'/Num8</code> · Magia/Súper <code>./Num3</code> · Guardia <code>//Num0</code> · Agarre <code>N/Num5</code>
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="start-fight-btn" id="btn-close-guide">¡ENTENDIDO!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST-MATCH RESULT MODAL -->
+    <div class="modal-backdrop" id="modal-result">
+      <div class="modal-card">
+        <h2 id="result-heading">🏆 ¡VICTORIA!</h2>
+        <div class="result-grid">
+          <img id="result-portrait" src="" alt="Ganador" />
+          <div style="text-align:left;max-width:300px;">
+            <div id="result-sub" style="font-weight:800;color:#38bdf8;font-size:14px;"></div>
+            <p id="result-quote" style="font-style:italic;color:#fef08a;margin:6px 0;font-size:14px;"></p>
+            <div id="result-score" style="font-size:13px;color:#cbd5e1;"></div>
+          </div>
+        </div>
+        <div id="result-name-gate" class="result-name-gate" style="display:none;">
+          <label class="save-score-label" for="result-player-name" id="result-name-label">🏆 Pon tu nombre para el Ranking antes de repetir partida:</label>
+          <div class="result-name-row">
+            <input type="text" id="result-player-name" class="save-score-input" maxlength="14" autocomplete="nickname" placeholder="Tu nombre" />
+            <button type="button" class="start-fight-btn" id="btn-result-save-name">💾 GUARDAR</button>
+          </div>
+          <div class="save-score-status" id="result-name-status"></div>
+        </div>
+        <div class="modal-actions" id="result-actions"></div>
+      </div>
+    </div>
+
+    <!-- MODAL LOBBY 2 MOVILES EN RED -->
+    <div class="modal-backdrop" id="modal-net-lobby">
+      <div class="modal-card net-lobby-card">
+        <h3>📡 2 MÓVILES EN RED (ONLINE / WI-FI)</h3>
+        <p class="net-lobby-sub">Cada jugador juega desde su propio móvil con pantalla completa.</p>
+
+        <div class="net-lan-box">
+          <div class="net-lan-label">Comparte este enlace para que el 2.º jugador se conecte:</div>
+          <div class="net-lan-row">
+            <code id="net-lan-url">Conectando...</code>
+            <button class="pill-btn net-mini-btn" id="btn-copy-lan-url">📋 Copiar</button>
+          </div>
+        </div>
+
+        <div class="net-lobby-actions">
+          <button class="start-fight-btn net-create-btn" id="btn-net-create">➕ CREAR SALA (J1)</button>
+          <div class="net-join-row">
+            <input type="text" id="net-code-input" maxlength="6" inputmode="numeric" placeholder="Código (ej. 4821)" />
+            <button class="pill-btn net-join-btn" id="btn-net-join">⚡ UNIRSE (J2)</button>
+          </div>
+        </div>
+
+        <div class="net-rooms-wrap">
+          <div class="net-rooms-header">
+            <span>Salas abiertas ahora:</span>
+            <button class="mini-icon-btn" id="btn-net-refresh">🔄 Actualizar</button>
+          </div>
+          <div class="net-rooms-list" id="net-rooms-list">
+            <div class="net-empty">Buscando salas en tu red...</div>
+          </div>
+        </div>
+
+        <div class="net-lobby-status" id="net-lobby-status"></div>
+
+        <div class="modal-actions">
+          <button class="pill-btn" id="btn-close-net-lobby">← Volver al Menú</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL RANKING (TOP 20 PUNTUACIONES) -->
+    <div class="modal-backdrop" id="modal-ranking">
+      <div class="modal-card ranking-card">
+        <h2 style="margin:0 0 4px;color:#facc15;text-align:center;">🏆 RANKING STREET MUELLE · TOP 20</h2>
+        <div class="ranking-sub" id="ranking-sub">Mejores puntuaciones del Modo Arcade</div>
+        <div class="ranking-list" id="ranking-list">
+          <div class="ranking-empty">Cargando ranking...</div>
+        </div>
+        <div class="modal-actions">
+          <button class="start-fight-btn" id="btn-close-ranking">CERRAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL GUARDAR PUNTUACION (NOMBRE) -->
+    <div class="modal-backdrop" id="modal-save-score">
+      <div class="modal-card" style="max-width:420px;">
+        <h2 style="margin:0 0 6px;color:#facc15;text-align:center;" id="save-score-title">💾 GUARDAR PUNTUACIÓN</h2>
+        <div class="save-score-points" id="save-score-points">0 PTS</div>
+        <div class="save-score-meta" id="save-score-meta"></div>
+        <label class="save-score-label" for="save-score-name">Escribe tu nombre para el ranking:</label>
+        <input type="text" id="save-score-name" class="save-score-input" maxlength="14" autocomplete="nickname" placeholder="Tu nombre" />
+        <div class="save-score-status" id="save-score-status"></div>
+        <div class="modal-actions">
+          <button class="start-fight-btn" id="btn-save-score-confirm">💾 GUARDAR</button>
+          <button class="pill-btn" id="btn-save-score-skip">No guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL INSTALAR / DESCARGAR APP MOVIL -->
+    <div class="modal-backdrop" id="modal-ios-install">
+      <div class="modal-card" style="text-align:left;max-width:480px;">
+        <h2 id="install-modal-title" style="text-align:center;color:#facc15;margin-top:0;">📲 DESCARGAR APP MÓVIL</h2>
+
+        <!-- ANDROID / XIAOMI / DESKTOP -->
+        <div id="install-android-section" class="install-section">
+          <div id="install-inapp-warning" class="install-warning-box" style="display:none;">
+            <strong>⚠️ Xiaomi / WhatsApp detectado:</strong><br />
+            Si al pulsar se abre el buscador o no empieza la descarga, toca <strong>⋮</strong> arriba a la derecha →
+            <strong>Abrir en Chrome</strong>.
+          </div>
+
+          <a class="apk-download-btn" id="btn-download-apk" href="downloads/StreetMuelle.apk" download="StreetMuelle.apk">
+            🤖 DESCARGAR APP ANDROID (.APK)
+            <span>App oficial instalable · Pantalla completa · Sin fallos de acceso directo</span>
+          </a>
+
+          <p class="install-status-text" id="apk-download-status"></p>
+
+          <div class="install-steps">
+            <div class="install-step-box blue">
+              <strong>1. Descarga el archivo:</strong> pulsa el botón verde de arriba (<code>StreetMuelle.apk</code>).
+            </div>
+            <div class="install-step-box gold">
+              <strong>2. Ábrelo e instala:</strong> toca la notificación de descarga o abre la app <em>Descargas / Archivos</em> y pulsa <strong>Instalar</strong>.
+            </div>
+          </div>
+
+          <div class="install-secondary-box">
+            <button class="pill-btn" id="btn-trigger-pwa-prompt" style="display:none;border-color:#38bdf8;color:#38bdf8;">
+              ⚡ Instalar acceso directo (Chrome)
+            </button>
+            <button class="pill-btn" id="btn-copy-apk-link" style="border-color:#facc15;color:#facc15;">
+              📋 Copiar enlace de descarga
+            </button>
+            <div class="install-hint">
+              Si prefieres acceso directo en Chrome: toca <strong>⋮ → Añadir a pantalla de inicio</strong> (en Xiaomi permite <em>Accesos directos</em> en Ajustes).
+            </div>
+          </div>
+        </div>
+
+        <!-- IPHONE / IPAD (SAFARI) -->
+        <div id="install-ios-section" class="install-section" style="display:none;">
+          <div class="install-steps">
+            <div class="install-step-box blue">
+              <strong style="color:#38bdf8;">1. Pulsa el botón «Compartir» de Safari:</strong><br />
+              Toca el icono del cuadrado con la flecha hacia arriba
+              <span style="display:inline-flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #64748b;border-radius:6px;padding:1px 7px;font-weight:900;color:#38bdf8;">⬆️</span>
+              en la barra de tu navegador.
+            </div>
+            <div class="install-step-box gold">
+              <strong style="color:#facc15;">2. Pulsa «Añadir a pantalla de inicio»:</strong><br />
+              Baja un poco en el menú que se abre y toca
+              <span style="display:inline-flex;align-items:center;gap:4px;background:#1e293b;border:1px solid #64748b;border-radius:6px;padding:1px 7px;font-weight:800;color:#fff;">➕ Añadir a pantalla de inicio</span>.
+            </div>
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">
+              ✨ Se creará el icono oficial en tu escritorio para abrir el juego directo a pantalla completa.
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="start-fight-btn" id="btn-close-ios-install">¡ENTENDIDO!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DESISTIMIENTO DE DERECHOS Y AVISO LEGAL -->
+    <div class="modal-backdrop" id="modal-legal">
+      <div class="modal-card legal-card">
+        <h2>⚖️ DESISTIMIENTO DE DERECHOS Y AVISO LEGAL</h2>
+        <div class="legal-body">
+          <div class="legal-section">
+            <h4>1. Naturaleza recreativa, paródica y sin ánimo de lucro</h4>
+            <p>
+              <strong>STREET MUELLE TURBO (Edición Cena Fin de Año)</strong> es una obra recreativa de entretenimiento
+              privado entre compañeros y amigos, desarrollada con carácter estrictamente gratuito, festivo y
+              <strong>carente de cualquier ánimo de lucro</strong>, explotación comercial, publicitaria o difusión pública masiva.
+              Todos los combates, habilidades ficticias, diálogos, escenarios y finales representados forman parte de la
+              ficción, la sátira y el humor amistoso, sin intención alguna de menoscabar el honor, prestigio profesional
+              o consideración personal de ningún participante.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h4>2. Derecho a la propia imagen, voz y protección de datos (Derechos de Cancelación / Supresión)</h4>
+            <p>
+              De conformidad con lo dispuesto en la <strong>Ley Orgánica 1/1982, de 5 de mayo</strong>, de protección
+              civil del derecho al honor, a la intimidad personal y familiar y a la propia imagen, el
+              <strong>Reglamento (UE) 2016/679 (RGPD)</strong> y la <strong>Ley Orgánica 3/2018 (LOPDGDD)</strong>,
+              cualquier persona física cuya imagen, retrato, caricatura, voz, apodo o representación gráfica figure en esta
+              aplicación o en su clasificación de puntuaciones conserva en todo momento la plena titularidad sobre sus
+              derechos personalísimos y <strong>no cede ni renuncia a derecho alguno de carácter irrenunciable</strong>.
+            </p>
+            <p>
+              En consecuencia, <strong>cualquier persona que no desee que se utilice su imagen, nombre, voz o personaje</strong>
+              podrá ejercer de forma gratuita, inmediata y en cualquier momento su <strong>derecho de revocación del consentimiento,
+              cancelación, supresión (derecho al olvido), oposición o rectificación</strong>, solicitándolo directamente al
+              administrador o creador de la aplicación. Recibida la solicitud, se procederá sin dilación indebida a la retirada,
+              eliminación o sustitución definitiva de los elementos afectados y a la actualización remota de la aplicación.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h4>3. Desistimiento de propiedad intelectual, industrial y marcas de terceros</h4>
+            <p>
+              El responsable de esta compilación realiza expreso <strong>desistimiento y renuncia de derechos patrimoniales o de
+              exclusiva</strong> respecto a cualesquiera marcas comerciales, denominaciones corporativas, emblemas, efectos o
+              referencias culturales eventualmente aludidas con fines puramente paródicos y de homenaje, reconociendo íntegramente la
+              titularidad exclusiva de sus legítimos propietarios. Cualquier titular de derechos que considere vulnerado algún
+              derecho de propiedad intelectual o industrial podrá igualmente solicitar su retirada inmediata y definitiva.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h4>4. Aceptación y exención de responsabilidad</h4>
+            <p>
+              El acceso y uso de la aplicación es enteramente voluntario. El creador declina cualquier responsabilidad derivada de
+              usos ajenos al entorno recreativo privado para el que fue concebida, así como de la conservación no autorizada de
+              copias fuera del ámbito entre participantes.
+            </p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="start-fight-btn" id="btn-close-legal">ENTENDIDO Y CERRAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js?v=116"></script>
+</body>
+</html>
